@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background-color: #141a1a;
+  color: #f2ede4;
+}
+
+::selection {
+  background: #e3b23c;
+  color: #141a1a;
+}
+
+:focus-visible {
+  outline: 2px solid #e3b23c;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* thin custom scrollbar for the film-strip gallery */
+.filmstrip::-webkit-scrollbar {
+  height: 8px;
+}
+.filmstrip::-webkit-scrollbar-thumb {
+  background: #2c534f;
+  border-radius: 4px;
+}
