@@ -57,7 +57,7 @@ function PhotoSong({ pathname }: { pathname: string }) {
 
   if (!m) return null;
   if (!song) return <p className="mt-3 text-sm">{failed ? 'Lagu tidak bisa dimuat.' : 'Memuat lagu...'}</p>;
-  return <div className="mt-3"><SongClip key={pathname} song={song} start={+m[2]} end={+m[3]} /></div>;
+  return <div className="mt-3"><SongClip key={pathname} song={song} start={+m[2]} end={+m[3]} autoPlay /></div>;
 }
 
 export default function Gallery({ photos, onDeleted }: { photos: MediaItem[]; onDeleted: () => void }) {

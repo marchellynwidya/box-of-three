@@ -41,8 +41,8 @@ export default function LockPage() {
         {error && <p role="alert" className="text-sm text-terra">{error}</p>}
         <button type="submit" disabled={loading || !code} className="btn !px-10">{loading ? 'Membuka...' : 'Buka'}</button>
       </form>
-      <div className="frame frame-selotip max-w-[440px] -rotate-1 !pb-2.5">
-        <Image src={trio} alt="Tiga sahabat duduk bersama" priority unoptimized className="h-auto w-full" />
+      <div className="frame frame-selotip max-w-[380px] -rotate-1 !pb-2.5">
+        <Image src={trio} alt="Tiga sahabat tersenyum bersama" priority unoptimized className="h-auto w-full" />
       </div>
     </main>
   );
