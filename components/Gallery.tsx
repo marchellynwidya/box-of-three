@@ -6,12 +6,20 @@ import Image from 'next/image';
 export type MediaItem = { url: string; pathname: string; uploadedAt: string; uploader: string };
 
 const TILT = ['-rotate-3', 'rotate-2', '-rotate-1', 'rotate-3'];
-const frameOf = (p: string) => p.match(/bingkai-(putih|usang|selotip|daun)/)?.[1] ?? 'putih';
+const frameOf = (p: string) => p.match(/bingkai-(putih|film|perangko|kotak|usang|selotip|daun)/)?.[1] ?? 'putih';
+
+// deskripsi disimpan sebagai hex di nama file
+function descriptionOf(pathname: string) {
+  const hex = pathname.match(/ket-((?:[0-9a-f]{2})+)-/)?.[1];
+  if (!hex) return '';
+  const bytes = new Uint8Array(hex.match(/../g)!.map((h) => parseInt(h, 16)));
+  return new TextDecoder().decode(bytes);
+}
 
 function originalFileName(pathname: string) {
   const fileName = pathname.split('/').pop() ?? 'foto.jpg';
   const afterUploader = fileName.includes('__') ? fileName.split('__')[1] : fileName;
-  return afterUploader.replace(/^\d+-/, '').replace(/bingkai-[a-z]+-/, '');
+  return afterUploader.replace(/^\d+-/, '').replace(/bingkai-[a-z]+-/, '').replace(/ket-[0-9a-f]+-/, '');
 }
 
 async function downloadPhoto(item: MediaItem) {
@@ -86,9 +94,8 @@ export default function Gallery({ photos, onDeleted }: { photos: MediaItem[]; on
               <button onClick={() => { close(); setActive(p); }} className="relative block aspect-square w-full overflow-hidden" aria-label={`Buka foto dari ${p.uploader}`}>
                 <Image src={p.url} alt={`Foto dari ${p.uploader}`} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
               </button>
-              <figcaption className="flex items-center justify-between gap-2 py-1.5">
-                <span className="truncate font-hand text-xl">oleh {p.uploader}</span>
-                <button onClick={() => downloadPhoto(p)} aria-label="Download foto ini" className="h-9 w-9 shrink-0 rounded-full hover:bg-moss/15">⬇</button>
+              <figcaption className="py-1.5 text-center text-ink">
+                <span className={`block truncate font-hand text-xl ${frameOf(p.pathname) === 'film' ? 'text-paper' : ''}`}>{descriptionOf(p.pathname) || `oleh ${p.uploader}`}</span>
               </figcaption>
             </figure>
           ))}
@@ -105,6 +112,7 @@ export default function Gallery({ photos, onDeleted }: { photos: MediaItem[]; on
               <h3 className="font-display text-lg font-bold">Info foto</h3>
               <dl className="mt-3 space-y-2 text-sm">
                 {[
+                  ['Deskripsi', descriptionOf(active.pathname) || '-'],
                   ['Diupload oleh', active.uploader],
                   ['Tanggal', new Date(active.uploadedAt).toLocaleDateString('id-ID', { dateStyle: 'long' })],
                   ['Jam', new Date(active.uploadedAt).toLocaleTimeString('id-ID', { timeStyle: 'short' })],
