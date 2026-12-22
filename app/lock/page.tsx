@@ -42,7 +42,7 @@ export default function LockPage() {
         <button type="submit" disabled={loading || !code} className="btn !px-10">{loading ? 'Membuka...' : 'Buka'}</button>
       </form>
       <div className="frame frame-selotip max-w-[440px] -rotate-1 !pb-2.5">
-        <Image src={trio} alt="Tiga sahabat duduk bersama" priority quality={95} className="h-auto w-full" />
+        <Image src={trio} alt="Tiga sahabat duduk bersama" priority unoptimized className="h-auto w-full" />
       </div>
     </main>
   );

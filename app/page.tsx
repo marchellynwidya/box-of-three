@@ -45,7 +45,7 @@ export default function HomePage() {
             <p className="mt-3 font-hand text-3xl">Satu kotak, sejuta cerita.</p>
           </div>
           <div className="frame frame-selotip mx-auto w-full max-w-[440px] rotate-2 !pb-2.5">
-            <Image src={hero} alt="Tiga sahabat duduk memandang langit" priority quality={95} className="h-auto w-full" />
+            <Image src={hero} alt="Tiga sahabat duduk memandang langit" priority unoptimized className="h-auto w-full" />
           </div>
         </div>
       </header>
