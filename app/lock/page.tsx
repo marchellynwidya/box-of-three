@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import trio from '@/assets/trio.jpg';
 
 export default function LockPage() {
   const router = useRouter();
@@ -13,15 +15,12 @@ export default function LockPage() {
     e.preventDefault();
     setLoading(true);
     setError('');
-
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code }),
     });
-
     setLoading(false);
-
     if (res.ok) {
       router.push('/');
       router.refresh();
@@ -33,36 +32,18 @@ export default function LockPage() {
   }
 
   return (
-    <main className="min-h-screen bg-ink flex items-center justify-center px-6">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm flex flex-col items-center gap-6 text-center"
-      >
-        <span className="text-5xl">🔒</span>
-        <div className="space-y-1">
-          <h1 className="font-display italic text-3xl text-cream">Kotak Kenangan</h1>
-          <p className="text-cream/60 text-sm">Masukkan kode buat lihat isinya.</p>
-        </div>
-
-        <input
-          autoFocus
-          inputMode="text"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="Kode rahasia"
-          className="w-full text-center tracking-[0.3em] uppercase bg-transparent border-b-2 border-pinelight focus:border-gold text-cream placeholder:text-cream/30 py-3 outline-none transition-colors"
-        />
-
-        {error && <p className="text-clay text-sm">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={loading || code.length === 0}
-          className="w-full py-3 rounded-full bg-gold text-ink font-semibold disabled:opacity-40 hover:bg-gold/90 transition-colors"
-        >
-          {loading ? 'Membuka...' : 'Buka'}
-        </button>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-8 px-6 py-10 text-center">
+      <form onSubmit={handleSubmit} className="flex w-full max-w-sm flex-col items-center gap-4">
+        <h1 className="font-display text-5xl font-extrabold leading-none">Kotak<br />Kenangan</h1>
+        <p>Masukkan kode buat membuka kotak kenangan kita.</p>
+        <input autoFocus value={code} onChange={(e) => setCode(e.target.value)} aria-label="Kode rahasia" placeholder="Masukkan kode..."
+          className="w-full rounded-full bg-card px-5 py-3 text-center shadow-soft outline-none" />
+        {error && <p role="alert" className="text-sm text-terra">{error}</p>}
+        <button type="submit" disabled={loading || !code} className="btn !px-10">{loading ? 'Membuka...' : 'Buka'}</button>
       </form>
+      <div className="frame frame-selotip max-w-[440px] -rotate-1 !pb-2.5">
+        <Image src={trio} alt="Tiga sahabat duduk bersama" priority quality={95} className="h-auto w-full" />
+      </div>
     </main>
   );
 }

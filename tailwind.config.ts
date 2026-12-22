@@ -1,24 +1,13 @@
 import type { Config } from 'tailwindcss';
-
 const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors: {
-        ink: '#141A1A',
-        pine: '#1F3D3B',
-        pinelight: '#2C534F',
-        gold: '#E3B23C',
-        cream: '#F2EDE4',
-        clay: '#C97B5C',
-      },
-      fontFamily: {
-        display: ['var(--font-newsreader)', 'serif'],
-        body: ['var(--font-manrope)', 'sans-serif'],
-      },
+      colors: { ink: '#2F4232', moss: '#40573F', terra: '#B9674A', sand: '#E3B373', paper: '#F5EAD6', card: '#FFFBF2' },
+      fontFamily: { display: ['var(--font-head)', 'sans-serif'], body: ['var(--font-body)', 'sans-serif'], hand: ['var(--font-hand)', 'cursive'] },
+      boxShadow: { soft: '0 2px 4px rgba(47,66,50,.14), 0 16px 30px -18px rgba(47,66,50,.55)' },
     },
   },
   plugins: [],
 };
-
 export default config;

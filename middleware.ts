@@ -9,7 +9,8 @@ export function middleware(req: NextRequest) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon');
 
-  const authed = req.cookies.get('vault_auth')?.value === process.env.SITE_PASSCODE;
+  const passcode = process.env.SITE_PASSCODE;
+const authed = !!passcode && req.cookies.get('vault_auth')?.value === passcode;
 
   if (!authed && !isPublic) {
     return NextResponse.redirect(new URL('/lock', req.url));

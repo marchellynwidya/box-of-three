@@ -3,24 +3,21 @@
 import { useState } from 'react';
 import Image from 'next/image';
 
-export type MediaItem = {
-  url: string;
-  pathname: string;
-  uploadedAt: string;
-  uploader: string;
-};
+export type MediaItem = { url: string; pathname: string; uploadedAt: string; uploader: string };
+
+const TILT = ['-rotate-3', 'rotate-2', '-rotate-1', 'rotate-3'];
+const frameOf = (p: string) => p.match(/bingkai-(putih|usang|selotip|daun)/)?.[1] ?? 'putih';
 
 function originalFileName(pathname: string) {
   const fileName = pathname.split('/').pop() ?? 'foto.jpg';
   const afterUploader = fileName.includes('__') ? fileName.split('__')[1] : fileName;
-  return afterUploader.replace(/^\d+-/, '');
+  return afterUploader.replace(/^\d+-/, '').replace(/bingkai-[a-z]+-/, '');
 }
 
 async function downloadPhoto(item: MediaItem) {
   try {
     const res = await fetch(item.url);
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
+    const blobUrl = URL.createObjectURL(await res.blob());
     const link = document.createElement('a');
     link.href = blobUrl;
     link.download = originalFileName(item.pathname);
@@ -29,92 +26,115 @@ async function downloadPhoto(item: MediaItem) {
     link.remove();
     URL.revokeObjectURL(blobUrl);
   } catch {
-    // fallback kalau fetch gagal (misal offline): buka tab baru
     window.open(item.url, '_blank');
   }
 }
 
-export default function Gallery({ photos }: { photos: MediaItem[] }) {
+export default function Gallery({ photos, onDeleted }: { photos: MediaItem[]; onDeleted: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState('');
   const [active, setActive] = useState<MediaItem | null>(null);
+  const [newest, setNewest] = useState(true);
+  const sorted = [...photos].sort((a, b) => (newest ? 1 : -1) * (+new Date(b.uploadedAt) - +new Date(a.uploadedAt)));
 
-  if (photos.length === 0) {
-    return (
-      <div className="border border-dashed border-pinelight/60 rounded-2xl py-16 text-center text-cream/50">
-        Belum ada foto. Upload yang pertama, yuk.
-      </div>
-    );
+  function close() {
+    setActive(null);
+    setConfirming(false);
+    setError('');
+  }
+
+  async function remove(item: MediaItem) {
+    setBusy(true);
+    setError('');
+    const res = await fetch('/api/hapus', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: item.url }),
+    }).catch(() => null);
+    setBusy(false);
+    if (!res?.ok) return setError('Gagal menghapus, coba lagi.');
+    close();
+    onDeleted();
   }
 
   return (
-    <>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-        {photos.map((p) => (
-          <div
-            key={p.pathname}
-            className="group relative aspect-square overflow-hidden rounded-xl bg-pinelight/30"
-          >
-            <button
-              onClick={() => setActive(p)}
-              className="absolute inset-0 w-full h-full"
-              aria-label={`Buka foto dari ${p.uploader}`}
-            >
-              <Image
-                src={p.url}
-                alt={`Foto dari ${p.uploader}`}
-                fill
-                sizes="(max-width: 640px) 50vw, 25vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            </button>
-
-            <span className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink/80 to-transparent text-[11px] text-cream/90 px-2 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              {p.uploader}
-            </span>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                downloadPhoto(p);
-              }}
-              aria-label="Download foto ini"
-              className="absolute top-2 right-2 w-8 h-8 rounded-full bg-ink/70 text-cream flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-ink/90"
-            >
-              ⬇
-            </button>
-          </div>
-        ))}
+    <section>
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-3xl font-extrabold">Galeri</h2>
+          <p className="text-sm">{photos.length} kenangan tersimpan</p>
+        </div>
+        <select value={newest ? 'baru' : 'lama'} onChange={(e) => setNewest(e.target.value === 'baru')} aria-label="Urutkan foto"
+          className="rounded-lg bg-card px-3 py-2 text-sm shadow-soft">
+          <option value="baru">Terbaru</option>
+          <option value="lama">Terlama</option>
+        </select>
       </div>
 
-      {active && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/95 flex items-center justify-center p-4 sm:p-10"
-          onClick={() => setActive(null)}
-        >
-          <div className="relative w-full max-w-3xl aspect-[4/3]">
-            <Image
-              src={active.url}
-              alt={`Foto dari ${active.uploader}`}
-              fill
-              sizes="100vw"
-              className="object-contain"
-            />
+      {photos.length === 0 ? (
+        <div className="mx-auto w-56 -rotate-2">
+          <div className="frame frame-selotip">
+            <div className="flex aspect-square items-center justify-center bg-moss/10 p-4 text-center text-sm">Belum ada foto. Pilih bingkai, lalu upload yang pertama.</div>
+            <p className="py-2 text-center font-hand text-2xl">kenangan pertama</p>
           </div>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              downloadPhoto(active);
-            }}
-            className="absolute top-6 right-6 px-4 py-2 rounded-full bg-gold text-ink text-sm font-medium hover:bg-gold/90 transition-colors"
-          >
-            ⬇ Download
-          </button>
-
-          <p className="absolute bottom-6 left-0 right-0 text-center text-cream/70 text-sm">
-            diupload oleh {active.uploader}
-          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:grid-cols-4">
+          {sorted.map((p, i) => (
+            <figure key={p.pathname} className={`frame frame-${frameOf(p.pathname)} ${TILT[i % 4]} transition-transform hover:z-10 hover:rotate-0 hover:scale-105`}>
+              <button onClick={() => { close(); setActive(p); }} className="relative block aspect-square w-full overflow-hidden" aria-label={`Buka foto dari ${p.uploader}`}>
+                <Image src={p.url} alt={`Foto dari ${p.uploader}`} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
+              </button>
+              <figcaption className="flex items-center justify-between gap-2 py-1.5">
+                <span className="truncate font-hand text-xl">oleh {p.uploader}</span>
+                <button onClick={() => downloadPhoto(p)} aria-label="Download foto ini" className="h-9 w-9 shrink-0 rounded-full hover:bg-moss/15">⬇</button>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       )}
-    </>
+
+      {active && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/95 p-4" onClick={close}>
+          <div className="mx-auto flex min-h-full max-w-5xl flex-col items-center justify-center gap-4 md:flex-row" onClick={(e) => e.stopPropagation()}>
+            <div className="relative h-[60vh] w-full md:h-[80vh] md:flex-1">
+              <Image src={active.url} alt={`Foto dari ${active.uploader}`} fill sizes="(max-width: 768px) 100vw, 70vw" quality={90} className="object-contain" />
+            </div>
+            <aside className="w-full rounded-2xl bg-card p-5 md:w-72">
+              <h3 className="font-display text-lg font-bold">Info foto</h3>
+              <dl className="mt-3 space-y-2 text-sm">
+                {[
+                  ['Diupload oleh', active.uploader],
+                  ['Tanggal', new Date(active.uploadedAt).toLocaleDateString('id-ID', { dateStyle: 'long' })],
+                  ['Jam', new Date(active.uploadedAt).toLocaleTimeString('id-ID', { timeStyle: 'short' })],
+                  ['Nama file', originalFileName(active.pathname)],
+                  ['Bingkai', frameOf(active.pathname)],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-moss/70">{label}</dt>
+                    <dd className="break-words font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {error && <p role="alert" className="mt-3 text-sm text-terra">{error}</p>}
+              <div className="mt-4 flex flex-col gap-2">
+                <button onClick={() => downloadPhoto(active)} className="btn">Download</button>
+                {confirming ? (
+                  <>
+                    <p className="text-center text-sm">Hapus foto ini selamanya?</p>
+                    <button disabled={busy} onClick={() => remove(active)} className="btn !bg-red-700">{busy ? 'Menghapus...' : 'Ya, hapus'}</button>
+                    <button disabled={busy} onClick={() => setConfirming(false)} className="text-sm underline">Batal</button>
+                  </>
+                ) : (
+                  <button onClick={() => setConfirming(true)} className="btn !bg-terra">Hapus</button>
+                )}
+                <button onClick={close} className="text-sm underline">Tutup</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

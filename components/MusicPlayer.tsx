@@ -14,7 +14,6 @@ export default function MusicPlayer({ tracks }: { tracks: MediaItem[] }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
-
   const current = tracks[index];
 
   useEffect(() => {
@@ -24,77 +23,40 @@ export default function MusicPlayer({ tracks }: { tracks: MediaItem[] }) {
 
   function togglePlay() {
     if (!current) return;
-    if (playing) {
-      audioRef.current?.pause();
-    } else {
-      audioRef.current?.play();
-    }
+    if (playing) audioRef.current?.pause();
+    else audioRef.current?.play();
     setPlaying(!playing);
   }
 
-  function next() {
-    setIndex((i) => (i + 1) % tracks.length);
-  }
-
-  function prev() {
-    setIndex((i) => (i - 1 + tracks.length) % tracks.length);
-  }
-
-  if (tracks.length === 0) {
-    return (
-      <div className="border border-dashed border-pinelight/60 rounded-2xl py-8 text-center text-cream/50 text-sm">
-        Belum ada lagu. Upload lagu buat diputer bareng.
-      </div>
-    );
-  }
+  const step = (n: number) => tracks.length && setIndex((i) => (i + n + tracks.length) % tracks.length);
+  const reel = (
+    <span className={`h-9 w-9 rounded-full border-[6px] border-dashed border-ink bg-card ${playing ? 'reel' : ''}`} />
+  );
 
   return (
-    <div className="rounded-2xl bg-pine border border-pinelight/60 p-5 flex items-center gap-4">
-      <audio
-        ref={audioRef}
-        src={current?.url}
-        onEnded={next}
-        onTimeUpdate={(e) => {
-          const el = e.currentTarget;
-          setProgress(el.duration ? el.currentTime / el.duration : 0);
-        }}
-      />
-
-      <button
-        onClick={togglePlay}
-        aria-label={playing ? 'Jeda' : 'Putar'}
-        className="shrink-0 w-12 h-12 rounded-full bg-gold text-ink flex items-center justify-center text-lg hover:bg-gold/90 transition-colors"
-      >
-        {playing ? '⏸' : '▶'}
-      </button>
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-cream font-medium">{displayName(current.pathname)}</p>
-        <p className="text-cream/50 text-xs mb-2">diupload oleh {current.uploader}</p>
-        <div className="h-1 rounded-full bg-pinelight/50 overflow-hidden">
-          <div
-            className="h-full bg-gold transition-[width]"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
+    <div className="rounded-2xl bg-moss p-5 text-card shadow-soft">
+      <audio ref={audioRef} src={current?.url} onEnded={() => step(1)}
+        onTimeUpdate={(e) => { const el = e.currentTarget; setProgress(el.duration ? el.currentTime / el.duration : 0); }} />
+      <div className="mx-auto max-w-[260px] rounded-xl bg-paper p-3 text-ink">
+        <p className="truncate border-b-2 border-terra text-center font-hand text-2xl">{current ? displayName(current.pathname) : 'Mixtape kita'}</p>
+        <div className="mt-3 flex items-center justify-between rounded-full bg-sand px-5 py-2">{reel}<span className="h-6 w-16 rounded bg-ink" />{reel}</div>
       </div>
-
-      <div className="flex items-center gap-2 shrink-0">
-        <button
-          onClick={prev}
-          aria-label="Sebelumnya"
-          className="w-9 h-9 rounded-full text-cream/70 hover:text-cream hover:bg-pinelight/40 transition-colors"
-        >
-          ⏮
-        </button>
-        <button
-          onClick={next}
-          aria-label="Berikutnya"
-          className="w-9 h-9 rounded-full text-cream/70 hover:text-cream hover:bg-pinelight/40 transition-colors"
-        >
-          ⏭
-        </button>
+      <p className="mt-3 text-center text-sm">{current ? `diupload oleh ${current.uploader}` : 'Belum ada lagu. Upload buat diputer bareng.'}</p>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-card/25"><div className="h-full bg-sand" style={{ width: `${progress * 100}%` }} /></div>
+      <div className="mt-3 flex justify-center gap-4">
+        <button onClick={() => step(-1)} disabled={!current} aria-label="Sebelumnya" className="h-11 w-11 disabled:opacity-40">⏮</button>
+        <button onClick={togglePlay} disabled={!current} aria-label={playing ? 'Jeda' : 'Putar'} className="h-11 w-11 rounded-full bg-card text-ink disabled:opacity-40">{playing ? '⏸' : '▶'}</button>
+        <button onClick={() => step(1)} disabled={!current} aria-label="Berikutnya" className="h-11 w-11 disabled:opacity-40">⏭</button>
       </div>
+      {tracks.length > 1 && (
+        <ul className="mt-3 max-h-40 overflow-y-auto text-sm">
+          {tracks.map((t, i) => (
+            <li key={t.pathname}>
+              <button onClick={() => setIndex(i)} className={`w-full truncate border-t border-card/20 py-2 text-left ${i === index ? 'font-bold text-sand' : ''}`}>{displayName(t.pathname)}</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

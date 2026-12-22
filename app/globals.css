@@ -2,46 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  box-sizing: border-box;
-}
+body { color: #2f4232; background: #f5ead6 url('../assets/kertas.jpg'); }
+:focus-visible { outline: 2px solid #b9674a; outline-offset: 3px; }
 
-html,
-body {
-  padding: 0;
-  margin: 0;
-}
-
-body {
-  background-color: #141a1a;
-  color: #f2ede4;
-}
-
-::selection {
-  background: #e3b23c;
-  color: #141a1a;
-}
-
-:focus-visible {
-  outline: 2px solid #e3b23c;
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+@layer components {
+  .btn { @apply rounded-full bg-moss px-6 py-2.5 text-sm font-semibold text-card transition-colors hover:bg-ink disabled:opacity-40; }
+  .frame { @apply relative block w-full p-2.5 pb-1 shadow-soft; }
+  .frame-putih { background: #fffdf8; }
+  .frame-usang { background: linear-gradient(160deg, #f3e2bd, #fbf3df 45%, #e6cb98); }
+  .frame-daun { background: #c9d5c4; }
+  .frame-selotip { background: #fbf6ea; }
+  .frame-selotip::before, .frame-selotip::after {
+    content: ''; position: absolute; top: -8px; width: 58px; height: 20px; z-index: 2; background: rgba(214, 170, 100, .75);
   }
+  .frame-selotip::before { left: -16px; transform: rotate(-38deg); }
+  .frame-selotip::after { right: -16px; transform: rotate(38deg); }
 }
 
-/* thin custom scrollbar for the film-strip gallery */
-.filmstrip::-webkit-scrollbar {
-  height: 8px;
-}
-.filmstrip::-webkit-scrollbar-thumb {
-  background: #2c534f;
-  border-radius: 4px;
-}
+.reel { animation: putar 2.4s linear infinite; }
+@keyframes putar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

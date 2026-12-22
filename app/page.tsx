@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import Gallery, { type MediaItem } from '@/components/Gallery';
 import MusicPlayer from '@/components/MusicPlayer';
 import UploadPanel from '@/components/UploadPanel';
+import hero from '@/assets/hero.jpg';
+import daun from '@/assets/daun.jpg';
 
 export default function HomePage() {
   const router = useRouter();
@@ -22,9 +25,7 @@ export default function HomePage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => {
-    loadMedia();
-  }, [loadMedia]);
+  useEffect(() => { loadMedia(); }, [loadMedia]);
 
   async function handleLogout() {
     await fetch('/api/logout', { method: 'POST' });
@@ -33,35 +34,30 @@ export default function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-ink px-5 py-8 sm:px-10 sm:py-12">
-      <div className="max-w-4xl mx-auto space-y-8">
-        <header className="flex items-start justify-between gap-4">
+    <main className="min-h-screen pb-16">
+      <header className="mx-auto max-w-5xl px-5 pt-8">
+        <div className="flex justify-end">
+          <button onClick={handleLogout} className="btn !px-4 !py-2">Kunci lagi</button>
+        </div>
+        <div className="grid items-center gap-8 py-4 md:grid-cols-2">
           <div>
-            <h1 className="font-display italic text-4xl text-cream">Kotak Kenangan</h1>
-            <p className="text-cream/50 text-sm mt-1">
-              {photos.length} foto &middot; {audio.length} lagu
-            </p>
+            <h1 className="font-display text-5xl sm:text-6xl font-extrabold leading-none">Kotak<br />Kenangan</h1>
+            <p className="mt-3 font-hand text-3xl">Satu kotak, sejuta cerita.</p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="text-cream/40 hover:text-cream text-sm shrink-0 mt-2"
-          >
-            Kunci lagi
-          </button>
-        </header>
+          <div className="frame frame-selotip mx-auto w-full max-w-[440px] rotate-2 !pb-2.5">
+            <Image src={hero} alt="Tiga sahabat duduk memandang langit" priority quality={95} className="h-auto w-full" />
+          </div>
+        </div>
+      </header>
 
-        <MusicPlayer tracks={audio} />
-
-        <UploadPanel onUploaded={loadMedia} />
-
-        <section>
-          <h2 className="font-display italic text-xl text-cream/80 mb-3">Foto-foto</h2>
-          {loading ? (
-            <p className="text-cream/40 text-sm">Memuat...</p>
-          ) : (
-            <Gallery photos={photos} />
-          )}
-        </section>
+      <div className="bg-top bg-repeat-y bg-[length:100%_auto]" style={{ backgroundImage: `linear-gradient(rgba(245,234,214,.82), rgba(245,234,214,.82)), url(${daun.src})` }}>
+        <div className="mx-auto max-w-5xl space-y-12 px-5 pt-6">
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <MusicPlayer tracks={audio} />
+            <UploadPanel onUploaded={loadMedia} />
+          </div>
+          {loading ? <p>Memuat kenangan...</p> : <Gallery photos={photos} onDeleted={loadMedia} />}
+        </div>
       </div>
     </main>
   );
