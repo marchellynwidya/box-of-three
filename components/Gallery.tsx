@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import SongClip, { type Song } from './SongClip';
 import Image from 'next/image';
 
 export type MediaItem = { url: string; pathname: string; uploadedAt: string; uploader: string };
@@ -19,7 +20,7 @@ function descriptionOf(pathname: string) {
 function originalFileName(pathname: string) {
   const fileName = pathname.split('/').pop() ?? 'foto.jpg';
   const afterUploader = fileName.includes('__') ? fileName.split('__')[1] : fileName;
-  return afterUploader.replace(/^\d+-/, '').replace(/bingkai-[a-z]+-/, '').replace(/ket-[0-9a-f]+-/, '');
+  return afterUploader.replace(/^\d+-/, '').replace(/bingkai-[a-z]+-/, '').replace(/lagu-\d+-\d+-\d+-/, '').replace(/ket-[0-9a-f]+-/, '');
 }
 
 async function downloadPhoto(item: MediaItem) {
@@ -36,6 +37,27 @@ async function downloadPhoto(item: MediaItem) {
   } catch {
     window.open(item.url, '_blank');
   }
+}
+
+function PhotoSong({ pathname }: { pathname: string }) {
+  const m = pathname.match(/lagu-(\d+)-(\d+)-(\d+)-/);
+  const id = m?.[1];
+  const [song, setSong] = useState<Song | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSong(null);
+    setFailed(false);
+    if (!id) return;
+    fetch(`/api/lagu?id=${id}`)
+      .then((r) => r.json())
+      .then((d) => (d.songs?.[0] ? setSong(d.songs[0]) : setFailed(true)))
+      .catch(() => setFailed(true));
+  }, [id]);
+
+  if (!m) return null;
+  if (!song) return <p className="mt-3 text-sm">{failed ? 'Lagu tidak bisa dimuat.' : 'Memuat lagu...'}</p>;
+  return <div className="mt-3"><SongClip key={pathname} song={song} start={+m[2]} end={+m[3]} /></div>;
 }
 
 export default function Gallery({ photos, onDeleted }: { photos: MediaItem[]; onDeleted: () => void }) {
@@ -125,6 +147,7 @@ export default function Gallery({ photos, onDeleted }: { photos: MediaItem[]; on
                   </div>
                 ))}
               </dl>
+              <PhotoSong pathname={active.pathname} />
               {error && <p role="alert" className="mt-3 text-sm text-terra">{error}</p>}
               <div className="mt-4 flex flex-col gap-2">
                 <button onClick={() => downloadPhoto(active)} className="btn">Download</button>

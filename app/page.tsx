@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Gallery, { type MediaItem } from '@/components/Gallery';
-import MusicPlayer from '@/components/MusicPlayer';
 import UploadPanel from '@/components/UploadPanel';
 import hero from '@/assets/hero.jpg';
 import daun from '@/assets/daun.jpg';
@@ -12,7 +11,6 @@ import daun from '@/assets/daun.jpg';
 export default function HomePage() {
   const router = useRouter();
   const [photos, setPhotos] = useState<MediaItem[]>([]);
-  const [audio, setAudio] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadMedia = useCallback(async () => {
@@ -20,7 +18,6 @@ export default function HomePage() {
     if (res.ok) {
       const data = await res.json();
       setPhotos(data.photos);
-      setAudio(data.audio);
     }
     setLoading(false);
   }, []);
@@ -52,10 +49,7 @@ export default function HomePage() {
 
       <div className="bg-top bg-repeat-y bg-[length:100%_auto]" style={{ backgroundImage: `linear-gradient(rgba(245,234,214,.82), rgba(245,234,214,.82)), url(${daun.src})` }}>
         <div className="mx-auto max-w-5xl space-y-12 px-5 pt-6">
-          <div className="grid items-start gap-5 md:grid-cols-2">
-            <MusicPlayer tracks={audio} />
-            <UploadPanel onUploaded={loadMedia} />
-          </div>
+          <UploadPanel onUploaded={loadMedia} />
           {loading ? <p>Memuat kenangan...</p> : <Gallery photos={photos} onDeleted={loadMedia} />}
         </div>
       </div>
